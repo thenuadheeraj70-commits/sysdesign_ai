@@ -23,7 +23,7 @@
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fafbfd;
+  background: var(--subtle-surface, #fafbfd);
 }
 .variant-tabs {
   display: flex;
@@ -32,7 +32,7 @@
   align-items: flex-start;
 }
 .variant-tab {
-  background: #fff;
+  background: var(--surface, #fff);
   color: var(--accent-dark);
   border: 1px solid var(--line);
   padding: 6px 12px;
@@ -62,7 +62,7 @@
   margin: 0;
   padding: 6px;
   list-style: none;
-  background: #fff;
+  background: var(--surface, #fff);
   border: 1px solid var(--line);
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(20, 30, 60, 0.15);
@@ -81,7 +81,7 @@
   text-align: left;
 }
 .variant-menu button:hover {
-  background: #eef3fc;
+  background: var(--highlight-surface, #eef3fc);
 }
 .variant-menu span {
   color: var(--ink-soft);
@@ -143,13 +143,13 @@
   white-space: nowrap;
 }
 .compare-table .active-column {
-  background: #f2f7ff;
+  background: var(--highlight-surface, #f2f7ff);
 }
 .compare-table td.best {
-  background: #effaf3;
+  background: var(--highlight-surface, #effaf3);
 }
 .compare-table td.best.active-column {
-  background: #e3f5ea;
+  background: var(--highlight-surface, #e3f5ea);
 }
 .compare-table .cell-error {
   color: var(--ink-soft);
@@ -175,7 +175,7 @@
   height: 8px;
   margin-right: 8px;
   vertical-align: middle;
-  background: #e6ebf3;
+  background: var(--subtle-surface, #e6ebf3);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -202,7 +202,7 @@
   margin-bottom: 4px;
 }
 .row-warn {
-  background: #fff4e5;
+  background: var(--warning-surface, #fff4e5);
 }
 
 /* ---------- what-if ---------- */
@@ -339,7 +339,7 @@
   border: 1px solid var(--line);
   border-left-width: 5px;
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 .advisor-step.risk-low {
   border-left-color: #17803d;

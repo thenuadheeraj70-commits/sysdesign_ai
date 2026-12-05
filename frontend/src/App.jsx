@@ -72,31 +72,35 @@ function sharedToken() {
   }
 }
 
-export default function App() {
+export default function App({ onLogin, onLogout }) {
   const token = sharedToken();
   // A share link opens a read-only page for anyone, with no login.
   if (token) return <SharedView token={token} />;
-  return <MainApp />;
+  return <MainApp onLogin={onLogin} onLogout={onLogout} />;
 }
 
-function MainApp() {
+function MainApp({ onLogin, onLogout }) {
   const [user, setUser] = useState(null);
   const [authChecked, setAuthChecked] = useState(!getToken());
 
-  function logout() {
+  const logout = useCallback(() => {
     setToken(null);
     setUser(null);
-  }
+    onLogout?.();
+  }, [onLogout]);
 
   // Restore a previous login, and drop back to the login screen if the token expires.
   useEffect(() => {
     setUnauthorizedHandler(logout);
     if (!getToken()) return;
     fetchMe()
-      .then(setUser)
+      .then((account) => {
+        setUser(account);
+        onLogin?.();
+      })
       .catch(() => setToken(null))
       .finally(() => setAuthChecked(true));
-  }, []);
+  }, [logout, onLogin]);
 
   if (!authChecked)
     return (
@@ -110,6 +114,7 @@ function MainApp() {
         onAuthenticated={({ token, user: u }) => {
           setToken(token);
           setUser(u);
+          onLogin?.();
         }}
       />
     );
@@ -153,6 +158,8 @@ function Workspace({ user, onLogout }) {
   const [generated, setGenerated] = useState(null); // { prompt, cached } of the last generation, for feedback
   const [regenerating, setRegenerating] = useState(false);
   const [regenError, setRegenError] = useState("");
+  const [activeSection, setActiveSection] = useState("design");
+  const [exportTab, setExportTab] = useState("download");
 
   const reqToken = useRef(0); // ignores requirement results from an older prompt
   const activeIdRef = useRef(activeId); // lets the (stable) positions callback know which variant is open
@@ -497,6 +504,20 @@ function Workspace({ user, onLogout }) {
     if (edge) setSelectedId(null);
   };
 
+  function goTo(section, tab) {
+    setActiveSection(tab === "history" ? "versions" : section);
+    if (tab) setExportTab(tab);
+    document.getElementById(`workspace-${section}`)?.scrollIntoView({ block: "start" });
+  }
+
+  function startNewDesign() {
+    if (importDesignFile(null, null)) {
+      setPrompt("");
+      goTo("design");
+      document.getElementById("requirements")?.focus({ preventScroll: true });
+    }
+  }
+
   const variantBar = result ? (
     <VariantBar
       variants={variants}
@@ -513,176 +534,226 @@ function Workspace({ user, onLogout }) {
   ) : null;
 
   return (
-    <div className="app">
-      <header className="header">
-        <h1>SysDesign AI</h1>
-        <p className="hint">
+    <div className="app full-workspace">
+      <header className="workspace-topbar">
+        <a className="brand" href="#/">
+          <span className="brand-mark">S/</span>
+          <span>SYSDESIGN</span>
+        </a>
+        <div className="workspace-account">
           Signed in as {user.email}{" "}
           <button type="button" className="link-btn" onClick={onLogout}>
             Log out
           </button>
-        </p>
-        <p>
-          Describe what you want to build and get a proposed system architecture: components, how they
-          connect, and the assumptions behind them.
-        </p>
+        </div>
       </header>
 
-      <main className="layout">
-        <section className="panel input-panel">
-          <label htmlFor="requirements">Requirements</label>
-          <textarea
-            id="requirements"
-            value={prompt}
-            maxLength={MAX_LENGTH}
-            onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Build an e-commerce application for 100,000 users with payments, search, and order tracking."
-          />
-          <ImportDocument onText={setPrompt} disabled={loading} />
-          <div className="input-footer">
-            <span className="counter">
-              {prompt.length} / {MAX_LENGTH}
-            </span>
-            <button onClick={handleGenerate} disabled={!canSubmit}>
-              {loading ? "Generating…" : "Generate Architecture"}
-            </button>
-          </div>
-          {generated && result && (
-            <GenerationFeedback
-              key={`${resultKey}:${generated.prompt}`}
-              prompt={generated.prompt}
-              projectName={result.project_name}
-              cached={generated.cached}
-            />
-          )}
-        </section>
-
-        <section className="panel results-panel" aria-live="polite">
-          <Results
-            result={result}
-            loading={loading}
-            error={error}
-            diagramKey={`${resultKey}:${active.id}`}
-            variantBar={variantBar}
-            selectedId={selectedId}
-            selectedEdge={selectedEdge}
-            onSelect={select}
-            onSelectEdge={selectEdge}
-            onUpdate={updateComponent}
-            onDeleteComponents={deleteComponents}
-            onDeleteSelection={deleteSelection}
-            onAddComponent={addComponent}
-            onConnect={addConnection}
-            onDeleteConnections={deleteConnections}
-            onUpdateConnection={updateConnection}
-            editingDetails={editingDetails}
-            onEditDetails={() => setEditingDetails(true)}
-            onSaveDetails={updateDetails}
-            onCancelDetails={() => setEditingDetails(false)}
-            initialPositions={initialPositions}
-            onPositions={handlePositions}
-            undo={{ run: undo, enabled: canUndo(history) }}
-            redo={{ run: redo, enabled: canRedo(history) }}
-            requirements={requirements}
-            progress={progress}
-          />
-        </section>
-      </main>
-
-      <AiAssistant
-        architecture={result}
-        requirements={requirements}
-        prompt={prompt}
-        onApplyPatch={handleApplyFix}
-        applying={applying}
-        onRegenerate={handleRegenerate}
-        regenerating={regenerating}
-        regenError={regenError}
-        onUsePrompt={setPrompt}
-      />
-
-      <Projects
-        snapshot={
-          result
-            ? {
-                prompt,
-                architecture: result,
-                requirements,
-                positions,
-                variants: toSaved(variants),
-                active_variant_id: active.id,
+      <div className="workspace-columns">
+        <nav className="workspace-navigation" aria-label="Workspace navigation">
+          <button type="button" disabled={loading || applying || regenerating} onClick={startNewDesign}>
+            + New design
+          </button>
+          {[
+            ["design", "Overview"],
+            ["assistant", "AI Assistant"],
+            ["projects", "Projects"],
+            ["analysis", "Analysis"],
+            ["planning", "Planning"],
+            ["toolkit", "Toolkit"],
+            ["exports", "Exports", "download"],
+            ["exports", "Versions", "history"],
+            ["infrastructure", "Infrastructure"],
+          ].map(([section, name, tab]) => (
+            <button
+              key={name}
+              type="button"
+              className="workspace-nav-item"
+              aria-current={
+                activeSection === (tab === "history" ? "versions" : section) ? "location" : undefined
               }
-            : null
-        }
-        currentId={projectId}
-        dirty={changedSinceSave}
-        confirmDiscard={confirmDiscard}
-        onSaved={(id) => {
-          setProjectId(id);
-          setBaseline(makeBaseline(variants, requirements));
-        }}
-        onDeleted={(id) => {
-          if (id === projectId) {
-            setProjectId(null);
-            setBaseline(null);
-          }
-        }}
-        onOpen={openProject}
-      />
+              onClick={() => goTo(section, tab)}
+            >
+              {name}
+            </button>
+          ))}
+        </nav>
+        <main className="workspace-main">
+          <div id="workspace-design" className="workspace-anchor">
+            <h1>Your design space.</h1>
+          </div>
+          <div className="layout">
+            <section className="panel input-panel">
+              <label htmlFor="requirements">Requirements</label>
+              <textarea
+                id="requirements"
+                value={prompt}
+                maxLength={MAX_LENGTH}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder="Build an e-commerce application for 100,000 users with payments, search, and order tracking."
+              />
+              <ImportDocument onText={setPrompt} disabled={loading} />
+              <div className="input-footer">
+                <span className="counter">
+                  {prompt.length} / {MAX_LENGTH}
+                </span>
+                <button onClick={handleGenerate} disabled={!canSubmit}>
+                  {loading ? "Generating…" : "Generate Architecture"}
+                </button>
+              </div>
+              {generated && result && (
+                <GenerationFeedback
+                  key={`${resultKey}:${generated.prompt}`}
+                  prompt={generated.prompt}
+                  projectName={result.project_name}
+                  cached={generated.cached}
+                />
+              )}
+            </section>
 
-      <Analysis
-        architecture={result}
-        requirements={requirements}
-        onRequirementsChange={updateRequirements}
-        onSettingsChange={setSettings}
-        trafficScale={active.trafficScale}
-        seedKey={`${resultKey}:${reqStatus}`}
-        requirementsStatus={reqStatus}
-        onApplyFix={handleApplyFix}
-        applying={applying}
-        fixError={fixError}
-      />
+            <section className="panel results-panel" aria-live="polite">
+              <Results
+                result={result}
+                loading={loading}
+                error={error}
+                diagramKey={`${resultKey}:${active.id}`}
+                variantBar={variantBar}
+                selectedId={selectedId}
+                selectedEdge={selectedEdge}
+                onSelect={select}
+                onSelectEdge={selectEdge}
+                onUpdate={updateComponent}
+                onDeleteComponents={deleteComponents}
+                onDeleteSelection={deleteSelection}
+                onAddComponent={addComponent}
+                onConnect={addConnection}
+                onDeleteConnections={deleteConnections}
+                onUpdateConnection={updateConnection}
+                editingDetails={editingDetails}
+                onEditDetails={() => setEditingDetails(true)}
+                onSaveDetails={updateDetails}
+                onCancelDetails={() => setEditingDetails(false)}
+                initialPositions={initialPositions}
+                onPositions={handlePositions}
+                undo={{ run: undo, enabled: canUndo(history) }}
+                redo={{ run: redo, enabled: canRedo(history) }}
+                requirements={requirements}
+                progress={progress}
+              />
+            </section>
+          </div>
 
-      <Planning
-        variants={variants}
-        activeId={active.id}
-        architecture={result}
-        requirements={requirements}
-        settings={settings}
-        trafficScale={active.trafficScale}
-        onSwitchVariant={switchVariant}
-        onAddStandard={addStandardVariants}
-        addingVariants={addingVariants}
-        onApplyPatch={handleApplyFix}
-        applying={applying}
-      />
+          <div id="workspace-assistant" className="workspace-anchor">
+            <AiAssistant
+              architecture={result}
+              requirements={requirements}
+              prompt={prompt}
+              onApplyPatch={handleApplyFix}
+              applying={applying}
+              onRegenerate={handleRegenerate}
+              regenerating={regenerating}
+              regenError={regenError}
+              onUsePrompt={setPrompt}
+            />
+          </div>
 
-      <Toolkit
-        architecture={result}
-        requirements={requirements}
-        onRequirementsChange={updateRequirements}
-        onApplyPatch={handleApplyFix}
-        applying={applying}
-        onAddVariant={(name, architecture) => appendVariant(name, architecture)}
-        canAddVariant={variants.length < MAX_VARIANTS}
-      />
+          <div id="workspace-projects" className="workspace-anchor">
+            <Projects
+              snapshot={
+                result
+                  ? {
+                      prompt,
+                      architecture: result,
+                      requirements,
+                      positions,
+                      variants: toSaved(variants),
+                      active_variant_id: active.id,
+                    }
+                  : null
+              }
+              currentId={projectId}
+              dirty={changedSinceSave}
+              confirmDiscard={confirmDiscard}
+              onSaved={(id) => {
+                setProjectId(id);
+                setBaseline(makeBaseline(variants, requirements));
+              }}
+              onDeleted={(id) => {
+                if (id === projectId) {
+                  setProjectId(null);
+                  setBaseline(null);
+                }
+              }}
+              onOpen={openProject}
+            />
+          </div>
 
-      <ExportShare
-        architecture={result}
-        requirements={requirements}
-        settings={settings}
-        trafficScale={active.trafficScale}
-        projectId={projectId}
-        unsaved={changedSinceSave}
-        onImport={importDesignFile}
-        onRestored={openProject}
-      />
+          <div id="workspace-analysis" className="workspace-anchor">
+            <Analysis
+              architecture={result}
+              requirements={requirements}
+              onRequirementsChange={updateRequirements}
+              onSettingsChange={setSettings}
+              trafficScale={active.trafficScale}
+              seedKey={`${resultKey}:${reqStatus}`}
+              requirementsStatus={reqStatus}
+              onApplyFix={handleApplyFix}
+              applying={applying}
+              fixError={fixError}
+            />
+          </div>
 
-      <InfrastructureCode
-        key={`${resultKey}:${active.id}`}
-        architecture={result}
-        region={requirements?.region || undefined}
-      />
+          <div id="workspace-planning" className="workspace-anchor">
+            <Planning
+              variants={variants}
+              activeId={active.id}
+              architecture={result}
+              requirements={requirements}
+              settings={settings}
+              trafficScale={active.trafficScale}
+              onSwitchVariant={switchVariant}
+              onAddStandard={addStandardVariants}
+              addingVariants={addingVariants}
+              onApplyPatch={handleApplyFix}
+              applying={applying}
+            />
+          </div>
+
+          <div id="workspace-toolkit" className="workspace-anchor">
+            <Toolkit
+              architecture={result}
+              requirements={requirements}
+              onRequirementsChange={updateRequirements}
+              onApplyPatch={handleApplyFix}
+              applying={applying}
+              onAddVariant={(name, architecture) => appendVariant(name, architecture)}
+              canAddVariant={variants.length < MAX_VARIANTS}
+            />
+          </div>
+
+          <div id="workspace-exports" className="workspace-anchor">
+            <ExportShare
+              activeTab={exportTab}
+              onTabChange={setExportTab}
+              architecture={result}
+              requirements={requirements}
+              settings={settings}
+              trafficScale={active.trafficScale}
+              projectId={projectId}
+              unsaved={changedSinceSave}
+              onImport={importDesignFile}
+              onRestored={openProject}
+            />
+          </div>
+
+          <div id="workspace-infrastructure" className="workspace-anchor">
+            <InfrastructureCode
+              key={`${resultKey}:${active.id}`}
+              architecture={result}
+              region={requirements?.region || undefined}
+            />
+          </div>
+        </main>
+      </div>
     </div>
   );
 }
@@ -754,23 +825,8 @@ function Results({
 
   return (
     <div className="result">
-      {editingDetails ? (
-        <DetailsEditor architecture={result} onSave={onSaveDetails} onCancel={onCancelDetails} />
-      ) : (
-        <>
-          <div className="title-row">
-            <h2>{result.project_name}</h2>
-            <button type="button" className="secondary" onClick={onEditDetails}>
-              Edit details
-            </button>
-          </div>
-          {result.description && <p className="lead">{result.description}</p>}
-        </>
-      )}
-
+      <h3 className="system-map-title">System Map</h3>
       {variantBar}
-
-      <h3>Diagram</h3>
       <div className="diagram-area">
         <ArchitectureDiagram
           key={diagramKey}
@@ -811,6 +867,22 @@ function Results({
         )}
       </div>
 
+      <div className="workspace-readout">
+        <h3>Readout</h3>
+        {editingDetails ? (
+          <DetailsEditor architecture={result} onSave={onSaveDetails} onCancel={onCancelDetails} />
+        ) : (
+          <>
+            <div className="title-row">
+              <h2>{result.project_name}</h2>
+              <button type="button" className="secondary" onClick={onEditDetails}>
+                Edit details
+              </button>
+            </div>
+            {result.description && <p className="lead">{result.description}</p>}
+          </>
+        )}
+      </div>
       <h3>Components ({result.components.length})</h3>
       <ul className="components">
         {result.components.map((c) => (

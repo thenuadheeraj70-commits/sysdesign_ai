@@ -211,12 +211,12 @@ ul {
 .tag {
   padding: 1px 8px;
   border-radius: 999px;
-  background: #dfe9fb;
+  background: var(--highlight-surface, #dfe9fb);
   color: var(--accent-dark);
   font-size: 0.8rem;
 }
 .tag.muted {
-  background: #e6ebf1;
+  background: var(--subtle-surface, #e6ebf1);
   color: var(--ink-soft);
 }
 
@@ -276,7 +276,7 @@ ul {
   height: 460px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #f7f9fc;
+  background: var(--subtle-surface, #f7f9fc);
   overflow: hidden;
 }
 .diagram-empty {
@@ -384,7 +384,7 @@ ul {
   line-height: 1;
 }
 .icon-btn:hover:not(:disabled) {
-  background: #e6ebf1;
+  background: var(--subtle-surface, #e6ebf1);
   color: var(--ink);
 }
 
@@ -396,7 +396,7 @@ button.secondary {
   font-size: 0.85rem;
 }
 button.secondary:hover:not(:disabled) {
-  background: #eef2f6;
+  background: var(--subtle-surface, #eef2f6);
 }
 
 button.danger {
@@ -529,12 +529,12 @@ button.danger:hover:not(:disabled) {
   font-weight: 600;
 }
 .badge.low {
-  background: #dff3e8;
-  color: #1b6b45;
+  background: var(--highlight-surface, #dff3e8);
+  color: var(--accent, #1b6b45);
 }
 .badge.moderate {
-  background: #fdf0d5;
-  color: #8a5300;
+  background: var(--warning-surface, #fdf0d5);
+  color: var(--warning-ink, #8a5300);
 }
 .badge.high {
   background: var(--danger-bg);
@@ -549,7 +549,7 @@ button.danger:hover:not(:disabled) {
   position: relative;
   height: 14px;
   border-radius: 7px;
-  background: #e6ebf1;
+  background: var(--subtle-surface, #e6ebf1);
   overflow: hidden;
 }
 .bar-fill {
@@ -570,7 +570,7 @@ button.danger:hover:not(:disabled) {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: #fff;
+  background: var(--surface, #fff);
 }
 .bar-scale {
   position: relative;
@@ -600,7 +600,7 @@ button.danger:hover:not(:disabled) {
   padding: 14px 16px;
   border-left: 4px solid var(--accent);
   border-radius: 0 6px 6px 0;
-  background: #eaf1fc;
+  background: var(--highlight-surface, #eaf1fc);
 }
 .recommendation p {
   margin: 4px 0 0;
@@ -685,8 +685,8 @@ button.danger:hover:not(:disabled) {
   margin: 0 0 16px;
   padding: 10px 14px;
   border-radius: 6px;
-  background: #fdf0d5;
-  color: #6b4200;
+  background: var(--warning-surface, #fdf0d5);
+  color: var(--warning-ink, #6b4200);
   font-size: 0.875rem;
 }
 
@@ -730,7 +730,7 @@ button.danger:hover:not(:disabled) {
 .hbar-track {
   height: 14px;
   border-radius: 7px;
-  background: #e6ebf1;
+  background: var(--subtle-surface, #e6ebf1);
   overflow: hidden;
 }
 .hbar-fill {
@@ -750,7 +750,7 @@ button.danger:hover:not(:disabled) {
   position: relative;
   height: 22px;
   border-radius: 6px;
-  background: #e6ebf1;
+  background: var(--subtle-surface, #e6ebf1);
   overflow: hidden;
 }
 .budget-fill {
@@ -834,12 +834,12 @@ button.danger:hover:not(:disabled) {
 .chip {
   padding: 2px 10px;
   border-radius: 999px;
-  background: #e6ebf1;
+  background: var(--subtle-surface, #e6ebf1);
   color: var(--ink-soft);
   font-size: 0.8rem;
 }
 .chip.on {
-  background: #dfe9fb;
+  background: var(--highlight-surface, #dfe9fb);
   color: var(--accent-dark);
 }
 .hint-inline {
@@ -941,7 +941,7 @@ button.danger:hover:not(:disabled) {
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 6px;
-  background: #eaf1fc;
+  background: var(--highlight-surface, #eaf1fc);
 }
 .rec-solution h4 {
   color: var(--accent-dark);
@@ -964,8 +964,8 @@ button.danger:hover:not(:disabled) {
   padding: 10px 14px;
   border-left: 4px solid #b36b00;
   border-radius: 0 6px 6px 0;
-  background: #fdf0d5;
-  color: #6b4200;
+  background: var(--warning-surface, #fdf0d5);
+  color: var(--warning-ink, #6b4200);
   font-size: 0.9rem;
 }
 
@@ -995,7 +995,7 @@ button.danger:hover:not(:disabled) {
   font-weight: 600;
 }
 .code-tab:hover:not(:disabled) {
-  background: #e6ebf1;
+  background: var(--subtle-surface, #e6ebf1);
   color: var(--ink);
 }
 
@@ -1194,12 +1194,12 @@ button.danger:hover:not(:disabled) {
   gap: 8px;
 }
 button.secondary {
-  background: #fff;
+  background: var(--surface, #fff);
   color: var(--accent-dark);
   border: 1px solid var(--line);
 }
 button.secondary:hover:not(:disabled) {
-  background: #eef3fc;
+  background: var(--highlight-surface, #eef3fc);
 }
 .add-form {
   display: flex;
@@ -1210,7 +1210,7 @@ button.secondary:hover:not(:disabled) {
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fafbfd;
+  background: var(--subtle-surface, #fafbfd);
 }
 .add-form label {
   display: flex;
@@ -1228,7 +1228,7 @@ button.secondary:hover:not(:disabled) {
   border-radius: 6px;
   font: inherit;
   color: inherit;
-  background: #fff;
+  background: var(--surface, #fff);
   min-width: 0;
 }
 .config-editor {
@@ -1253,7 +1253,7 @@ button.secondary:hover:not(:disabled) {
   padding: 10px 12px;
   border: 1px solid #b9d0f5;
   border-radius: 8px;
-  background: #f2f7ff;
+  background: var(--highlight-surface, #f2f7ff);
 }
 .rec-fix h4 {
   margin: 0 0 4px;
