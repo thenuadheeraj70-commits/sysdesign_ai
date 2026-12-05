@@ -3,10 +3,112 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SysDesign AI</title>
+    <meta name="theme-color" content="#090b0a" />
+    <title>SysDesign — think in systems</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <div id="root"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="pointer-glow" aria-hidden="true"></div>
+    <div class="view landing-view" data-view="landing">
+      <header class="marketing-nav wrap">
+        <a class="brand" href="#/"><span class="brand-mark">S/</span><span>SYSDESIGN</span></a>
+        <nav><a href="#method">Method</a><a href="#signals">Signals</a><a href="#about">About</a></nav>
+        <a class="nav-login" href="#/signin">Sign in <span>↗</span></a>
+      </header>
+      <main>
+        <section class="landing-hero wrap">
+          <div class="eyebrow"><i></i> A workspace for better technical decisions</div>
+          <h1>Build systems<br /><em>people can trust.</em></h1>
+          <p class="hero-lede">
+            Sketch architecture, pressure-test trade-offs, and turn complex ideas into a shared point of view.
+          </p>
+          <div class="hero-cta">
+            <a class="lime-button" href="#/signin">Enter the workspace <span>→</span></a
+            ><span class="hero-caption"><b>01</b> From first box to confident decision.</span>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-label art-label-a">clarity / before complexity</div>
+            <div class="art-label art-label-b">signal / over noise</div>
+            <div class="art-line line-a"></div>
+            <div class="art-line line-b"></div>
+            <div class="art-line line-c"></div>
+            <div class="art-node node-a">01</div>
+            <div class="art-node node-b">02</div>
+            <div class="art-node node-c">03</div>
+            <div class="art-core">S/</div>
+          </div>
+        </section>
+        <section class="proof-strip wrap">
+          <div><b>01</b><span>Frame the system</span></div>
+          <div><b>02</b><span>Expose the pressure</span></div>
+          <div><b>03</b><span>Leave a trail</span></div>
+        </section>
+        <section class="landing-section wrap" id="method">
+          <div class="section-kicker">THE METHOD</div>
+          <div class="split-heading">
+            <h2>Less theatre.<br /><span>More signal.</span></h2>
+            <p>
+              SysDesign keeps the reasoning close to the diagram. Your team sees the assumptions, constraints,
+              and consequences in the same place.
+            </p>
+          </div>
+          <div class="feature-grid">
+            <article>
+              <span>01</span>
+              <h3>Map the shape</h3>
+              <p>
+                Start with a plain-language brief. Turn it into components, connections, and boundaries you
+                can discuss.
+              </p>
+            </article>
+            <article class="feature-lime">
+              <span>02</span>
+              <h3>Find the strain</h3>
+              <p>
+                Analyze performance, cost, and resilience before the first line of production code is written.
+              </p>
+            </article>
+            <article>
+              <span>03</span>
+              <h3>Make it durable</h3>
+              <p>
+                Save the decision trail, generate infrastructure, and give the next engineer a place to start.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section class="signal-section wrap" id="signals">
+          <div>
+            <div class="section-kicker">THE POINT</div>
+            <h2>Good systems<br />have <em>tells.</em></h2>
+            <p>Read the small signals before they become the big incident.</p>
+          </div>
+          <div class="signal-wheel">
+            <span>latency</span><span>failure</span><span>ownership</span><span>cost</span>
+            <div>S/</div>
+          </div>
+        </section>
+        <section class="final-cta wrap" id="about">
+          <div>
+            <div class="section-kicker">READY WHEN YOU ARE</div>
+            <h2>Make the invisible<br /><em>legible.</em></h2>
+          </div>
+          <a class="lime-button" href="#/signin">Start mapping <span>→</span></a>
+        </section>
+      </main>
+      <footer class="marketing-footer wrap">
+        <a class="brand" href="#/"><span class="brand-mark">S/</span><span>SYSDESIGN</span></a
+        ><span>Designed for the conversations behind the architecture.</span><span class="mono">© 2026</span>
+      </footer>
+    </div>
+    <div id="product" hidden></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

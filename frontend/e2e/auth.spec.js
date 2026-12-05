@@ -3,7 +3,7 @@ import { newAccount, register } from "./helpers.js";
 
 test.describe("accounts", () => {
   test("someone who is not signed in sees only the login form", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#/app");
     await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Generate Architecture" })).toHaveCount(0);
   });
@@ -48,7 +48,7 @@ test.describe("accounts", () => {
   });
 
   test("a bad email or short password is rejected", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/#/signin");
     await page.getByRole("button", { name: "Create an account" }).click();
     await page.getByLabel("Password").fill("longenoughpw");
 

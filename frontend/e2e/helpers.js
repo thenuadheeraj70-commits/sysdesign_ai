@@ -8,7 +8,7 @@ export function newAccount() {
 
 /** Create an account through the UI and land in the workspace. */
 export async function register(page, account = newAccount()) {
-  await page.goto("/");
+  await page.goto("/#/signin");
   await page.getByRole("button", { name: "Create an account" }).click();
   await page.getByLabel("Email").fill(account.email);
   await page.getByLabel("Password").fill(account.password);

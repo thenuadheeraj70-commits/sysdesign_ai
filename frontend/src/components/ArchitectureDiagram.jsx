@@ -6,11 +6,12 @@ import {
   Controls,
   MiniMap,
   MarkerType,
+  Position,
   useNodesState,
   useReactFlow,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { autoLayout } from "../layout.js";
+import { buildSystemMap } from "../systemMapLayout.js";
 import { useCatalog } from "../catalog.jsx";
 
 /**
@@ -43,8 +44,21 @@ function Diagram({
   const rf = useReactFlow();
   const { components, connections } = architecture;
 
-  const auto = useMemo(() => autoLayout(components, connections), [components, connections]);
+  const graph = useMemo(() => buildSystemMap({ components, connections }), [components, connections]);
+  const auto = graph.positions;
+  const [showSuggested, setShowSuggested] = useState(true);
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const trace = showSuggested && !selectedId && !selectedEdge && graph.trace.length > 0;
+  const shownConnections = selectedEdge
+    ? graph.edges.filter(
+        ({ source, target }) => source === selectedEdge.source && target === selectedEdge.target
+      )
+    : selectedId
+      ? graph.edges.filter(({ source, target }) => source === selectedId || target === selectedId)
+      : trace
+        ? graph.trace
+        : graph.edges;
+  const highlighted = new Set(shownConnections.map(({ id }) => id));
 
   // Rebuild nodes from the architecture, keeping positions the user dragged to.
   useEffect(() => {
@@ -54,10 +68,15 @@ function Diagram({
         return {
           ...(old ?? {}),
           id: c.id,
+          sourcePosition: Position.Right,
+          targetPosition: Position.Left,
           position: old?.position ?? initialPositions?.[c.id] ?? auto[c.id],
           data: {
             label: (
               <div className="flow-node">
+                {trace && graph.traceNodes.has(c.id) && (
+                  <span className="trace-step">{graph.traceNodes.get(c.id)}</span>
+                )}
                 <div className="flow-node-name">{c.name}</div>
                 <div className="flow-node-meta">
                   {c.type} · {c.provider}
@@ -69,7 +88,7 @@ function Diagram({
         };
       })
     );
-  }, [components, auto, selectedId, setNodes, initialPositions]);
+  }, [components, auto, selectedId, setNodes, initialPositions, trace, graph]);
 
   // Report where everything is (after dragging settles) so the parent can save and compare it.
   useEffect(() => {
@@ -82,18 +101,25 @@ function Diagram({
     return () => clearTimeout(timer);
   }, [nodes, onPositions]);
 
-  const edges = useMemo(
-    () =>
-      connections.map((c) => ({
-        id: `${c.source}->${c.target}`,
-        source: c.source,
-        target: c.target,
-        label: c.label || undefined,
-        markerEnd: { type: MarkerType.ArrowClosed },
-        selected: selectedEdge?.source === c.source && selectedEdge?.target === c.target,
-      })),
-    [connections, selectedEdge]
-  );
+  const edgeIds = new Set();
+  const edges = graph.edges.map((c) => {
+    const key = `${c.source}->${c.target}`;
+    const id = edgeIds.has(key) ? `${key}:${c.id}` : key;
+    edgeIds.add(key);
+    const selected = selectedEdge?.source === c.source && selectedEdge?.target === c.target;
+    const emphasized = highlighted.has(c.id) && (trace || selectedId || selected);
+    const color = emphasized ? "#ccf53b" : "#89988a";
+    return {
+      id,
+      source: c.source,
+      target: c.target,
+      type: auto[c.source].x < auto[c.target].x ? "smoothstep" : "default",
+      label: selected ? c.label : undefined,
+      selected,
+      markerEnd: { type: MarkerType.ArrowClosed, color },
+      style: { stroke: color, strokeWidth: emphasized ? 2.4 : 1.5, opacity: trace && !emphasized ? 0.46 : 1 },
+    };
+  });
 
   const relayout = useCallback(() => {
     setNodes((ns) => ns.map((n) => ({ ...n, position: auto[n.id] ?? n.position })));
@@ -103,6 +129,34 @@ function Diagram({
   return (
     <div className="diagram-wrap">
       <Toolbar components={components} onAdd={onAdd} onRelayout={relayout} undo={undo} redo={redo} />
+      {graph.trace.length > 0 && (
+        <div className="diagram-modes" aria-label="Connections shown">
+          <button
+            className="secondary"
+            type="button"
+            aria-pressed={Boolean(trace)}
+            onClick={() => {
+              onSelect(null);
+              onSelectEdge(null);
+              setShowSuggested(true);
+            }}
+          >
+            Suggested flow
+          </button>
+          <button
+            className="secondary"
+            type="button"
+            aria-pressed={!showSuggested && !selectedId && !selectedEdge}
+            onClick={() => {
+              onSelect(null);
+              onSelectEdge(null);
+              setShowSuggested(false);
+            }}
+          >
+            All connections
+          </button>
+        </div>
+      )}
       {components.length === 0 ? (
         <div className="diagram diagram-empty">No components. Use "Add component" to start.</div>
       ) : (
@@ -112,6 +166,9 @@ function Diagram({
             edges={edges}
             onNodesChange={onNodesChange}
             fitView
+            fitViewOptions={{ padding: 0.15, maxZoom: 1 }}
+            minZoom={0.1}
+            zoomOnScroll={false}
             nodesDraggable
             deleteKeyCode={["Backspace", "Delete"]}
             onNodeClick={(_, n) => onSelect(n.id)}
@@ -130,11 +187,38 @@ function Diagram({
               )
             }
           >
-            <Background />
+            <Background gap={20} color="#36433a" />
             <Controls />
             <MiniMap />
           </ReactFlow>
         </div>
+      )}
+      {components.length > 0 && (
+        <section className="workspace-flow-steps" aria-label="Connection details">
+          <h4>
+            {selectedId
+              ? `Connections for ${graph.byId.get(selectedId)?.name ?? "component"}`
+              : selectedEdge
+                ? "Selected connection"
+                : trace
+                  ? "Suggested flow"
+                  : "All connections"}
+          </h4>
+          {shownConnections.length ? (
+            <ol>
+              {shownConnections.map((link) => (
+                <li key={link.id}>
+                  <strong>
+                    {graph.byId.get(link.source).name} <span>→</span> {graph.byId.get(link.target).name}
+                  </strong>
+                  {link.label && <div>{link.label}</div>}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="hint">No connected components.</p>
+          )}
+        </section>
       )}
       <p className="hint">
         Drag from one component's edge to another to connect them. Click a component or a line to edit it;

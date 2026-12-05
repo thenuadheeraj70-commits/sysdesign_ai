@@ -465,6 +465,8 @@ const TABS = [
 
 /** Take the design out of the app (document, diagram, cost, file), import one, share it, and see its versions. */
 export default function ExportShare({
+  activeTab,
+  onTabChange,
   architecture,
   requirements,
   settings,
@@ -474,7 +476,9 @@ export default function ExportShare({
   onImport,
   onRestored,
 }) {
-  const [tab, setTab] = useState("download");
+  const [localTab, setLocalTab] = useState("download");
+  const tab = activeTab ?? localTab;
+  const setTab = onTabChange ?? setLocalTab;
 
   function onKeyDown(e) {
     const index = TABS.findIndex((t) => t.id === tab);

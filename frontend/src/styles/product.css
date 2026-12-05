@@ -1,0 +1,307 @@
+@import "./index.css" layer(original);
+@import "./phase1.css" layer(original);
+@import "./phase3.css" layer(original);
+@import "./phase4.css" layer(original);
+
+#product[hidden],
+.landing-view[hidden] {
+  display: none;
+}
+
+#product {
+  --bg: #090b0a;
+  --surface: #121713;
+  --ink: #edf2e9;
+  --ink-soft: #a3afa4;
+  --line: #343e35;
+  --accent: #c9f31d;
+  --accent-dark: #dcfa66;
+  --danger: #912d2a;
+  --danger-bg: #341d1b;
+  --subtle-surface: #19211b;
+  --highlight-surface: #273218;
+  --warning-surface: #382b19;
+  --warning-ink: #ffdc96;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+#product :is(button, input, select, textarea, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#product :is(input:not([type="range"], [type="checkbox"], [type="radio"]), select, textarea) {
+  background: #0c100d;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+#product :is(input[type="checkbox"], input[type="radio"], progress) {
+  accent-color: var(--accent);
+}
+
+#product button {
+  color: #141809;
+}
+
+#product
+  button:is(.secondary, .link-btn, .link, .icon-btn, .code-tab, .variant-tab, .seg-btn, .workspace-nav-item) {
+  color: var(--ink);
+}
+
+#product button:is(.secondary, .seg-btn, .variant-tab) {
+  background: var(--subtle-surface);
+  border: 1px solid var(--line);
+}
+
+#product :is(button.secondary, .code-tab, .variant-menu button, .icon-btn):hover:not(:disabled) {
+  color: var(--accent);
+  background: var(--highlight-surface);
+}
+
+#product :is(button.danger, .danger-btn) {
+  color: #fff1ed;
+}
+
+#product :is(.code-tab.active, .variant-tab.active, .seg-btn.active, [aria-pressed="true"].secondary) {
+  background: var(--highlight-surface);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.full-workspace.app {
+  width: min(100%, 1720px);
+  max-width: none;
+  padding: 0 24px 48px;
+}
+
+.workspace-topbar {
+  min-height: 68px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.workspace-account {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.workspace-columns {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 44px);
+}
+
+.workspace-navigation {
+  align-self: start;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 24px;
+}
+
+.workspace-navigation button {
+  text-align: left;
+}
+
+.workspace-navigation .workspace-nav-item {
+  background: transparent;
+  border: 1px solid transparent;
+  font-size: 0.86rem;
+}
+
+.workspace-navigation .workspace-nav-item:first-of-type {
+  margin-top: 12px;
+}
+
+.workspace-navigation .workspace-nav-item:hover:not(:disabled),
+.workspace-navigation .workspace-nav-item[aria-current] {
+  border-color: var(--line);
+  background: var(--highlight-surface);
+  color: var(--accent);
+}
+
+.workspace-main {
+  min-width: 0;
+  padding-top: 24px;
+}
+
+.workspace-anchor {
+  scroll-margin-top: 20px;
+}
+
+.workspace-anchor h1 {
+  margin: 0 0 16px;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  letter-spacing: -0.05em;
+}
+
+.workspace-main .layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.workspace-main .layout .input-panel textarea {
+  min-height: 116px;
+}
+
+.workspace-main .panel {
+  min-width: 0;
+}
+
+.workspace-main .system-map-title,
+.workspace-readout h3 {
+  margin: 0 0 12px;
+  color: var(--accent);
+}
+
+.workspace-readout {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+#product .diagram {
+  height: clamp(350px, 51vh, 540px);
+  background: #0b100d;
+}
+
+.diagram-wrap {
+  min-width: 0;
+  flex: 1;
+}
+
+.diagram-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+#product .react-flow {
+  --xy-controls-button-background-color: #202a21;
+  --xy-controls-button-background-color-hover: #323f2e;
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-border-color: var(--line);
+  --xy-minimap-background-color: #151d17;
+  --xy-minimap-mask-background-color: #090b0a88;
+  --xy-edge-label-background-color: var(--surface);
+  --xy-edge-label-color: var(--ink);
+}
+
+#product .react-flow__controls-button {
+  padding: 4px;
+  color: var(--ink);
+}
+
+#product .react-flow__node-default {
+  width: 178px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+#product .flow-node {
+  position: relative;
+  display: grid;
+  align-content: center;
+  height: 90px;
+  min-width: 0;
+  border-color: #53644e;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+#product .flow-node-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  line-height: 1.14;
+}
+
+.trace-step {
+  position: absolute;
+  bottom: 5px;
+  right: 6px;
+  padding-inline: 4px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: #131909;
+  font: 700 10px var(--mono);
+}
+
+.workspace-flow-steps h4 {
+  margin: 14px 0 7px;
+}
+
+.workspace-flow-steps ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 8px;
+  max-height: 360px;
+  overflow: auto;
+  margin: 0;
+  padding-left: 24px;
+}
+
+.workspace-flow-steps li {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.workspace-flow-steps strong {
+  color: var(--ink);
+}
+
+.workspace-flow-steps li::marker,
+.workspace-flow-steps strong span {
+  color: var(--accent);
+}
+
+@media (max-width: 850px) {
+  .full-workspace.app {
+    padding-inline: 14px;
+  }
+  .workspace-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .workspace-navigation {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .workspace-navigation .workspace-nav-item {
+    padding: 6px 9px;
+  }
+  .workspace-navigation .workspace-nav-item:first-of-type {
+    margin-top: 0;
+  }
+}
+
+@media print {
+  #product {
+    color-scheme: light;
+    background: #fff;
+    color: #111;
+  }
+}
